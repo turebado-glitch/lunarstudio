@@ -54,10 +54,11 @@ jobs:
           java-version: '21'
 
       - name: Siapkan Android SDK & Lisensi
-     run: |
-       SDKMANAGER=$(command -v sdkmanager || find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)
-       yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-       "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          SDKMANAGER=$(command -v sdkmanager || find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)
+          echo "Using sdkmanager: $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install dependensi & Build aplikasi web
         run: |
@@ -103,12 +104,26 @@ jobs:
 
           # Hapus gambar splash bawaan & nonaktifkan animasi pembuka aplikasi Android
           find "$RES_DIR" -name "splash.png" -delete || true
-          mkdir -p "$RES_DIR/values" "$RES_DIR/values-v31"
+          mkdir -p "$RES_DIR/values" "$RES_DIR/values-v31" "$RES_DIR/mipmap-anydpi-v26"
           cat > "$RES_DIR/values/ic_launcher_background.xml" <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
               <color name="ic_launcher_background">#07090E</color>
           </resources>
+          EOF
+          cat > "$RES_DIR/mipmap-anydpi-v26/ic_launcher.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
+          cat > "$RES_DIR/mipmap-anydpi-v26/ic_launcher_round.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background"/>
+              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+          </adaptive-icon>
           EOF
           cat > "$RES_DIR/values/styles.xml" <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
@@ -121,7 +136,6 @@ jobs:
               <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
                   <item name="windowActionBar">false</item>
                   <item name="windowNoTitle">true</item>
-                  <item name="android:background">#07090E</item>
                   <item name="android:windowBackground">#07090E</item>
                   <item name="android:windowDisablePreview">true</item>
                   <item name="android:windowAnimationStyle">@null</item>
@@ -135,12 +149,11 @@ jobs:
               <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
                   <item name="windowActionBar">false</item>
                   <item name="windowNoTitle">true</item>
-                  <item name="android:background">#07090E</item>
                   <item name="android:windowBackground">#07090E</item>
                   <item name="android:windowDisablePreview">true</item>
                   <item name="android:windowAnimationStyle">@null</item>
                   <item name="android:windowSplashScreenBackground">#07090E</item>
-                  <item name="android:windowSplashScreenAnimatedIcon">@null</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
                   <item name="android:windowSplashScreenAnimationDuration">0</item>
               </style>
               <style name="AppTheme.NoActionBarLaunch" parent="AppTheme.NoActionBar" />
